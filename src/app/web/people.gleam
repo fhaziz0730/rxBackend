@@ -1,10 +1,9 @@
-import gleam/list
-import gleam/int
 import app/web.{type Context}
-import gleam/dict
 import gleam/dynamic/decode
 import gleam/http.{Get, Post}
+import gleam/int
 import gleam/json
+import gleam/list
 import gleam/result.{try}
 import pog
 import wisp.{type Request, type Response}
@@ -55,7 +54,7 @@ pub fn read_all(db: pog.Connection) -> List(String) {
     |> pog.returning(row_decoder)
     |> pog.execute(db)
 
-  list.map(data.rows, fn(x) { int.to_string(x)})
+  list.map(data.rows, fn(x) { int.to_string(x) })
 }
 
 // This handler returns a list of all the people in the database, in JSON
@@ -78,7 +77,6 @@ pub fn list_people(ctx: Context) -> Response {
       ),
     )
   }
-
   case result {
     // When everything goes well we return a 200 response with the JSON.
     Ok(json) -> wisp.json_response(json, 200)
@@ -119,16 +117,15 @@ pub fn create_person(req: Request, ctx: Context) -> Response {
 pub fn read_person(ctx: Context, id: String) -> Response {
   let result = {
     // Read the person with the given id from the database.
-    let id = result.unwrap(int.parse(id), 0)
-    use person <- try(read_from_database(ctx.db, id))
-
+    let id2 = result.unwrap(int.parse(id), 0)
+    use person <- try(read_from_database(ctx.db, id2))
     // Construct a JSON payload with the person's details.
     Ok(
       json.to_string(
         json.object([
-          #("id", json.int(id)),
+          #("id", json.string(id)),
           #("name", json.string(person.name)),
-          #("favourite-colour", json.string(person.favourite_colour)),
+          #("fav-color", json.string(person.favourite_colour)),
         ]),
       ),
     )
@@ -183,7 +180,7 @@ pub fn save_to_database(
   insert(db, person)
 }
 
-pub fn read(db: pog.Connection, id: Int) -> dict.Dict(String, String) {
+pub fn read(db: pog.Connection, id: Int) -> List(#(String, String)) {
   let sql_query =
     "
     select
@@ -206,17 +203,13 @@ pub fn read(db: pog.Connection, id: Int) -> dict.Dict(String, String) {
     |> pog.parameter(pog.int(id))
     |> pog.returning(row_decoder)
     |> pog.execute(db)
-
-  dict.from_list(data.rows)
+  data.rows
 }
 
-pub fn read_from_database(
-  db: pog.Connection,
-  id: Int,
-) -> Result(Person, Nil) {
+pub fn read_from_database(db: pog.Connection, id: Int) -> Result(Person, Nil) {
   // In a real application you might use a database client with some SQL here.
-  use data <- try(Ok(read(db, id)))
-  use name <- try(dict.get(data, "name"))
-  use favourite_colour <- try(dict.get(data, "favourite-colour"))
+  use data <- try(list.first(read(db, id)))
+  use name <- try(Ok(data.0))
+  use favourite_colour <- try(Ok(data.1))
   Ok(Person(name, favourite_colour))
 }

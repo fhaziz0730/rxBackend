@@ -1,23 +1,24 @@
-import gleam/list
-import gleam/int
-import gleam/option
-import gleeunit
 import app/router
 import app/web.{type Context}
 import app/web/people.{Person}
-import gleam/erlang/process
-import gleam/http
-import gleam/json
-import gleam/otp/static_supervisor as supervisor
-import pog
-import wisp/simulate
-import gleam/dynamic/decode
 import dot_env as dot
 import dot_env/env
+import gleam/dynamic/decode
+import gleam/erlang/process
+import gleam/http
+import gleam/int
+import gleam/json
+import gleam/list
+import gleam/option
+import gleam/otp/static_supervisor as supervisor
+import gleeunit
+import pog
+import wisp/simulate
 
 pub fn main() {
   gleeunit.main()
 }
+
 fn with_context(testcase: fn(Context) -> t) -> t {
   // Create a new database connection for this test
   dot.new()
@@ -39,11 +40,9 @@ fn with_context(testcase: fn(Context) -> t) -> t {
     supervisor.new(supervisor.RestForOne)
     |> supervisor.add(pool_child)
     |> supervisor.start
-    let assert Ok(_) =
-      pog.query(
-        "DROP TABLE IF EXISTS people",
-      )
-      |> pog.execute(context.db)
+  let assert Ok(_) =
+    pog.query("TRUNCATE TABLE people")
+    |> pog.execute(context.db)
   let assert Ok(_) =
     pog.query(
       "CREATE TABLE IF NOT EXISTS people (
@@ -132,7 +131,7 @@ pub fn read_person_test() {
   assert simulate.read_body(response)
     == "{\"id\":\""
     <> id
-    <> "\",\"name\":\"Jane\",\"favourite-colour\":\"Red\"}"
+    <> "\",\"name\":\"Jane\",\"fav-color\":\"Red\"}"
 }
 
 pub fn list(db: pog.Connection) -> Result(List(String), Nil) {
@@ -156,5 +155,5 @@ pub fn list(db: pog.Connection) -> Result(List(String), Nil) {
     |> pog.returning(row_decoder)
     |> pog.execute(db)
 
-    Ok(list.map(data.rows, fn(x) { int.to_string(x)}))
+  Ok(list.map(data.rows, fn(x) { int.to_string(x) }))
 }
