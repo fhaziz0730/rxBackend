@@ -41,16 +41,16 @@ fn with_context(testcase: fn(Context) -> t) -> t {
     |> supervisor.add(pool_child)
     |> supervisor.start
   let assert Ok(_) =
-    pog.query("TRUNCATE TABLE people")
-    |> pog.execute(context.db)
-  let assert Ok(_) =
     pog.query(
       "CREATE TABLE IF NOT EXISTS people (
-            id BIGSERIAL PRIMARY KEY,
-            name TEXT NOT NULL,
-            fav_color TEXT NOT NULL
-          )",
+              id BIGSERIAL PRIMARY KEY,
+              name TEXT NOT NULL,
+              fav_color TEXT NOT NULL
+            )",
     )
+    |> pog.execute(context.db)
+  let assert Ok(_) =
+    pog.query("TRUNCATE TABLE people")
     |> pog.execute(context.db)
   // Run the test with the context
   testcase(context)
@@ -129,9 +129,7 @@ pub fn read_person_test() {
   assert response.status == 200
 
   assert simulate.read_body(response)
-    == "{\"id\":\""
-    <> id
-    <> "\",\"name\":\"Jane\",\"fav-color\":\"Red\"}"
+    == "{\"id\":\"" <> id <> "\",\"name\":\"Jane\",\"fav-color\":\"Red\"}"
 }
 
 pub fn list(db: pog.Connection) -> Result(List(String), Nil) {
