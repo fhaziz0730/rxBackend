@@ -1,9 +1,9 @@
-import gleam/option
 import app/router
 import app/web
 import dot_env as dot
 import dot_env/env
 import gleam/erlang/process
+import gleam/option
 import gleam/otp/static_supervisor as supervisor
 import mist
 import pog
