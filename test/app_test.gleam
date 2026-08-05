@@ -9,7 +9,6 @@ import gleam/http
 import gleam/int
 import gleam/json
 import gleam/list
-import gleam/option
 import gleam/otp/static_supervisor as supervisor
 import gleeunit
 import pog
@@ -25,14 +24,14 @@ fn with_context(testcase: fn(Context) -> t) -> t {
   |> dot.set_path(".env")
   |> dot.set_debug(False)
   |> dot.load
-  let pool_name = process.new_name("db_pool")
-  let db_password = env.get_string("POSTGRES_PASSWORD")
 
+  let pool_name = process.new_name("db_pool")
+  let database_url = env.get_string("DATABASE_URL")
+  let assert Ok(url) = database_url
+  let assert Ok(config) = pog.url_config(pool_name, url)
   let pool_child =
-    pog.default_config(pool_name)
-    |> pog.host("localhost")
-    |> pog.database("rxBackend")
-    |> pog.password(option.from_result(db_password))
+    config
+    |> pog.ssl(pog.SslVerified)
     |> pog.pool_size(15)
     |> pog.supervised
   let context = web.Context(db: pog.named_connection(pool_name))
