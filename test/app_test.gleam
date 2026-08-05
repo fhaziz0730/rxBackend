@@ -28,10 +28,10 @@ fn with_context(testcase: fn(Context) -> t) -> t {
   let pool_name = process.new_name("db_pool")
   let database_url = env.get_string("DATABASE_URL")
   let assert Ok(url) = database_url
+
   let assert Ok(config) = pog.url_config(pool_name, url)
   let pool_child =
     config
-    |> pog.ssl(pog.SslVerified)
     |> pog.pool_size(15)
     |> pog.supervised
   let context = web.Context(db: pog.named_connection(pool_name))

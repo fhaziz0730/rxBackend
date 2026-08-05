@@ -25,7 +25,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rxBackend?ssl=true&sslmode=require
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rxBackend
     steps:
       - uses: actions/checkout@v6
       - uses: erlef/setup-beam@v1
